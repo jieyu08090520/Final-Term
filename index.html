@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>p5.js 互動測驗挑戰</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+        <!-- 左側群組：關於網頁選單 + Logo -->
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <div class="header-dropdown">
+                <div class="header-dropdown-trigger">關於網頁</div>
+                <div class="header-dropdown-menu">
+                    <a href="#" onclick="openModal('concept'); return false;">設計理念與功能</a>
+                    <a href="#" onclick="openModal('instruction'); return false;">操作說明</a>
+                    <a href="#" onclick="openModal('about'); return false;">網站說明</a>
+                    <a href="https://hackmd.io/@Jieyu0809/BJrCMJsfZg" target="_blank">HackMD筆記</a>
+                </div>
+            </div>
+            <div class="logo">🎨 p5.js 課程網站</div>
+        </div>
+
+        <div class="nav-wrapper">
+            <div class="hamburger-menu" onclick="toggleMenu()">
+                <div class="bar"></div>
+                <div class="bar"></div>
+                <div class="bar"></div>
+            </div>
+            <nav class="site-nav" id="site-nav">
+                <!-- 關閉按鈕 (樣式與下方連結一致) -->
+                <div class="menu-close-item" onclick="toggleMenu()">
+                    <span class="x-icon">✕</span> 關閉選單
+                </div>
+                <a href="#" onclick="goToRegistration(); toggleMenu(); return false;">登記介面</a>
+                <a href="#" onclick="goToVideo(); toggleMenu(); return false;">講解影片</a>
+                <a href="#" onclick="returnToSelection(); toggleMenu(); return false;">測驗模式選擇</a>
+                <a href="#" onclick="openScoreHistory(); toggleMenu(); return false;">成績紀錄</a>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<main>
+<div class="quiz-container">
+    <!-- 歡迎畫面 (新增) -->
+    <div id="start-screen" class="screen active">
+        <div class="icon-display">🚀</div>
+        <h1>準備好上課了嗎？</h1>
+        <p class="subtitle">請輸入個人資訊以開始課程及測驗</p>
+        
+        <!-- 新增輸入欄位 -->
+        <div class="input-group">
+            <input type="text" id="student-dept" placeholder="請輸入系級 (Department & Class)" required>
+            <input type="text" id="student-name" placeholder="請輸入姓名 (Name)" required>
+            <input type="text" id="student-id" placeholder="請輸入學號 (Student ID)" required>
+        </div>
+        
+        <div class="info-grid">
+            <div class="info-item"><span>📝</span> 20 道題目</div>
+            <div class="info-item"><span>⏱️</span> 不限時間</div>
+            <div class="info-item"><span>🏆</span> 即時回饋</div>
+            <div class="info-item"><span>🎮</span> 三種模式</div>
+        </div>
+
+        <button id="start-btn" class="primary-btn" onclick="startCourse()">進入課程教學</button>
+        <div class="start-screen-footer">
+            <p>數位教材製作期末報告
+                <p>製作人 : 陳佳堉 、 鄭宇哲</p>
+        </div>
+    </div>
+
+    <!-- 課程教學畫面 (新增) -->
+    <div id="course-screen" class="screen">
+        <div class="quiz-header">
+            <span class="badge">課程教學</span>
+            <span class="badge score-badge"><span id="course-progress">1</span> / 8</span>
+        </div>
+        
+        <div class="course-card">
+            <h2 id="course-title">標題</h2>
+            <div id="course-content">內容</div>
+            <div class="code-block" id="course-code">程式碼</div>
+        </div>
+
+        <div class="footer-actions course-nav">
+            <button id="prev-course-btn" class="primary-btn secondary" onclick="prevCourseSlide()">上一步</button>
+            <button id="next-course-btn" class="primary-btn" onclick="nextCourseSlide()">下一頁 ➔</button>
+        </div>
+    </div>
+
+    <!-- 影片教學畫面 (新增) -->
+    <div id="video-screen" class="screen">
+        <div class="quiz-header">
+            <span class="badge">課程教學</span>
+            <span class="badge score-badge">講解影片</span>
+        </div>
+        
+        <div class="course-card">
+            <h2 id="video-title">課程講解影片</h2>
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 8px; margin-top: 15px;">
+                <iframe id="video-iframe" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" src="https://www.youtube.com/embed/wCJWFzhjnjY?enablejsapi=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+            </div>
+        </div>
+
+        <div class="footer-actions">
+            <button class="primary-btn secondary" onclick="prevFromVideo()">上一步</button>
+            <button id="complete-course-btn" class="primary-btn" onclick="returnToSelection(true)" style="display: none;">完成課程</button>
+        </div>
+    </div>
+
+    <!-- 模式選擇畫面 (新增) -->
+    <div id="selection-screen" class="screen">
+        <h1>選擇測驗模式</h1>
+        <p class="subtitle">請選擇一種挑戰方式</p>
+        
+        <div class="mode-grid">
+            <div class="mode-card" onclick="selectMode('choice')">
+                <div class="mode-icon">🤔</div>
+                <h3>觀念選擇題</h3>
+                <p>經典四選一，測試你的 p5.js 基礎觀念。</p>
+            </div>
+            <div class="mode-card" onclick="selectMode('tf')">
+                <div class="mode-icon">⭕❌</div>
+                <h3>是非判斷題</h3>
+                <p>快速判斷觀念對錯，挑戰你的反應速度。</p>
+            </div>
+            <div class="mode-card" onclick="selectMode('fill')">
+                <div class="mode-icon">⌨️</div>
+                <h3>程式填空題</h3>
+                <p>填入缺少的程式碼關鍵字，強化語法記憶。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 測驗區域 -->
+    <div id="quiz-content" class="screen">
+        <div class="quiz-header">
+            <span class="badge">第 <span id="current-q-num">1</span> 題 / 20</span>
+            <span class="badge score-badge">得分: <span id="current-score">0</span></span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress"></div>
+        </div>
+        <div class="question-box">
+            <h2 class="question-text" id="question">題目載入中...</h2>
+            <div class="options-grid" id="options">
+                <!-- 選項將由 JS 動態生成 -->
+            </div>
+        </div>
+        <div class="footer-actions">
+            <button id="next-btn" class="primary-btn" onclick="nextQuestion()">下一題 ➔</button>
+        </div>
+    </div>
+
+    <!-- 結果區域 -->
+    <div id="result-content" class="screen result-box">
+        <div class="icon-display">🎉</div>
+        <h1>測驗完成！</h1>
+        <p>你的得分是：</p>
+        <div class="score-display" id="final-score">0</div>
+        <p class="feedback-text" id="final-feedback"></p>
+        <button id="restart-btn" class="primary-btn" onclick="restartQuiz()">重新測驗 ↺</button>
+        <button id="submit-btn" class="primary-btn download-btn" onclick="submitScore()">繳交成績 (Submit) 📤</button>
+    </div>
+</div>
+</main>
+
+<!-- 資訊彈出視窗 (Modal) -->
+<div id="info-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modal-title">標題</h2>
+        <div id="modal-body">內容</div>
+    </div>
+</div>
+
+<!-- 成績紀錄視窗 (新增) -->
+<div id="score-history-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeScoreHistory()">&times;</span>
+        <h2>📊 測驗成績紀錄</h2>
+        <div id="score-history-body" style="text-align: left; margin-top: 20px; max-height: 400px; overflow-y: auto; padding-right: 5px;">
+            <!-- JS 將動態填入內容 -->
+        </div>
+    </div>
+</div>
+
+<!-- 測驗前警告視窗 (新增) -->
+<div id="quiz-warning-modal" class="modal">
+    <div class="modal-content" style="max-width: 450px; text-align: center;">
+        <h2 style="color: var(--wrong-color); margin-bottom: 20px;">⚠️ 測驗規則提醒</h2>
+        <div style="font-size: 1.1rem; line-height: 1.6; margin-bottom: 25px; color: var(--text-color);">
+            測驗過程中<span style="color: var(--wrong-color); font-weight: bold;">不能跳轉畫面</span><br>
+            （如：回到上一頁、切換模式、重新整理、跳離測驗）<br>
+            否則將以 <span style="font-size: 1.2rem; font-weight: 800;">0 分</span> 計算！
+        </div>
+        
+        <div class="checkbox-container">
+            <input type="checkbox" id="warning-checkbox" onchange="toggleWarningConfirm()">
+            <label for="warning-checkbox">我已詳細閱讀並同意以上規則</label>
+        </div>
+
+        <div class="modal-actions">
+            <button class="primary-btn secondary" onclick="cancelStartQuiz()">取消</button>
+            <button id="warning-confirm-btn" class="primary-btn" onclick="confirmStartQuiz()" disabled>開始測驗</button>
+        </div>
+    </div>
+</div>
+
+<!-- 液態玻璃 Alert 結構 -->
+<div id="custom-alert" class="glass-alert-overlay">
+    <div class="glass-alert-box">
+        <div style="font-size: 3rem; margin-bottom: 10px;">✨</div>
+        <div id="custom-alert-msg" class="glass-alert-message"></div>
+        <button class="glass-alert-btn" onclick="closeCustomAlert()">確定</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

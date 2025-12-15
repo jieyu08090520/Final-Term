@@ -1,0 +1,803 @@
+:root {
+    --primary-color: #007AFF; /* iOS Blue */
+    --primary-gradient: linear-gradient(135deg, rgba(0, 198, 255, 0.85) 0%, rgba(0, 114, 255, 0.85) 100%); /* 半透明漸層 */
+    --bg-color: #ffffff;
+    --card-bg: rgba(255, 255, 255, 0.35); /* 高通透玻璃 */
+    --text-color: #1d1d1f; /* iOS Dark Text */
+    --text-secondary: #3a3a3c;
+    --correct-color: #34C759; /* iOS Green */
+    --wrong-color: #FF3B30; /* iOS Red */
+    --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15); /* 玻璃陰影 */
+    --radius: 28px; /* 更大的圓角 */
+    --glass-border: 1px solid rgba(255, 255, 255, 0.5); /* 玻璃邊框 */
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(300deg, #00c6ff, #ff7eb3, #ff758c, #764ba2);
+    background-size: 400% 400%;
+    animation: liquidFlow 12s ease infinite;
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+}
+
+@keyframes liquidFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* 頁首樣式 */
+.site-header {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: var(--glass-border);
+    width: 100%;
+    padding: 1rem 0;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+    display: flex;
+    justify-content: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(to right, #1d1d1f, #434344);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+}
+
+.header-inner {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+}
+
+/* 漢堡選單按鈕 */
+.hamburger-menu {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 30px;
+    height: 21px;
+    cursor: pointer;
+    z-index: 1001;
+}
+
+.hamburger-menu .bar {
+    width: 100%;
+    height: 3px;
+    background-color: var(--text-color);
+    border-radius: 3px;
+    transition: all 0.3s ease;
+}
+
+/* 當選單開啟時，隱藏原本的漢堡按鈕 */
+.hamburger-menu.active {
+    opacity: 0.4; /* 變為灰色/半透明 */
+    pointer-events: none; /* 防止重複點擊 */
+}
+
+/* 新增：導覽列外層容器 (用於定位) */
+.nav-wrapper {
+    position: relative;
+}
+
+/* 導覽列 (改為下拉方框式) */
+.site-nav {
+    position: absolute;
+    top: 100%; /* 在漢堡按鈕下方 */
+    margin-top: 15px; /* 增加一點距離 */
+    
+    /* 水平置中於漢堡按鈕下方 */
+    left: 50%;
+    right: auto;
+    
+    width: 220px;
+    height: auto;
+    
+    /* 液態玻璃效果 */
+    background: rgba(255, 255, 255, 0.45);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: var(--glass-border);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    
+    /* 水滴擴散動畫初始狀態 (收回狀態) */
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: top center; /* 從上方中心開始擴散 */
+    /* 縮小至 0，並稍微往上縮進漢堡按鈕，模擬液體吸回 */
+    transform: translateX(-50%) scale(0) translateY(-20px);
+    border-radius: 200px; /* 強制變成完全圓潤的膠囊狀，消除縮放時的尖角 */
+    
+    /* 收回動畫：液態收縮感 (帶有黏滯性的吸回效果) */
+    transition: all 0.5s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+    z-index: 1000;
+}
+
+.site-nav.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) scale(1) translateY(0); /* 恢復原狀 */
+    border-radius: var(--radius); /* 最終恢復為標準圓角 (28px) */
+    
+    /* 展開動畫：擴散 Q 彈 (強力彈跳效果) */
+    transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.site-nav a {
+    margin: 5px 0;
+    padding: 12px;
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    text-align: center; /* 文字置中 */
+    border-radius: var(--radius); /* 與外框圓角統一 */
+}
+
+.site-nav a:hover {
+    background: rgba(255, 255, 255, 0.45); /* 改為與方框同質感的淡白色 */
+    color: var(--primary-color);
+    transform: scale(1.02);
+}
+
+/* 新增：關閉選單項目 (樣式仿照連結) */
+.menu-close-item {
+    margin: 5px 0;
+    padding: 12px;
+    color: #FF3B30; /* 紅色文字 */
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    text-align: center;
+    border-radius: var(--radius); /* 與外框圓角統一 */
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.menu-close-item:hover {
+    background: rgba(255, 255, 255, 0.45);
+    transform: scale(1.02);
+}
+
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.quiz-container {
+    background-color: var(--card-bg);
+    width: 100%;
+    max-width: 640px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: var(--glass-border);
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+h1 {
+    color: var(--text-color);
+    margin-bottom: 15px;
+    font-weight: 800;
+    font-size: 2rem;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+    font-weight: 400;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 8px;
+    background-color: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 10px;
+    margin-bottom: 30px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: var(--primary-gradient);
+    width: 0%;
+    transition: width 0.3s ease;
+    border-radius: 10px;
+}
+
+/* 題目區域 */
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    padding: 6px 12px;
+    border-radius: 20px;
+}
+
+.score-badge {
+    color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.question-text {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+    line-height: 1.5;
+    color: var(--text-color);
+}
+
+.options-grid {
+    display: grid;
+    gap: 15px;
+}
+
+.option-btn {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 50px;
+    padding: 16px 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    color: var(--text-color);
+    font-weight: 500;
+    position: relative;
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.05);
+}
+
+.option-btn:hover:not(:disabled) {
+    border-color: var(--primary-color);
+    background-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 122, 255, 0.25);
+}
+
+.option-btn.correct {
+    background-color: var(--correct-color);
+    color: white;
+    border-color: var(--correct-color);
+}
+
+.option-btn.wrong {
+    background-color: var(--wrong-color);
+    color: white;
+    border-color: var(--wrong-color);
+}
+
+.option-btn:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+/* 按鈕樣式 */
+.primary-btn {
+    background: var(--primary-gradient);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: white;
+    padding: 12px 32px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 32px 0 rgba(0, 122, 255, 0.35);
+    margin-top: 20px;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(0, 122, 255, 0.5);
+    filter: brightness(1.1);
+}
+
+#next-btn {
+    display: none;
+}
+
+.download-btn {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.85) 0%, rgba(67, 160, 71, 0.85) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 8px 32px 0 rgba(76, 175, 80, 0.35);
+    display: block;
+    margin: 15px auto 0;
+}
+
+.download-btn:hover {
+    box-shadow: 0 15px 40px rgba(76, 175, 80, 0.5);
+}
+
+/* 輸入框樣式 */
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 30px;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.input-group input {
+    padding: 14px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(5px);
+    border-radius: 50px;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+    text-align: center;
+    color: var(--text-color);
+}
+
+.input-group input:focus {
+    border-color: var(--primary-color);
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+}
+
+/* 資訊網格 */
+.info-grid {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.info-item {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* 畫面切換 */
+.screen {
+    display: none;
+    animation: fadeIn 0.5s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.score-display {
+    font-size: 4rem;
+    font-weight: 800;
+    color: #007AFF;
+    margin: 10px 0;
+}
+
+.feedback-text {
+    margin-top: 15px;
+    margin-bottom: 30px;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
+.icon-display {
+    font-size: 4rem;
+    margin-bottom: 15px;
+}
+
+.start-screen-footer {
+    margin-top: 20px;
+    padding-top: 0;
+    border-top: none;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* 模式選擇卡片樣式 */
+.mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.mode-card {
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.mode-card:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 122, 255, 0.25);
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.mode-icon {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+
+.mode-card h3 {
+    margin: 10px 0;
+    color: var(--text-color);
+}
+
+.mode-card p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+/* 彈出視窗樣式 (Modal) */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0;
+    top: 0;
+    width: 100%; 
+    height: 100%; 
+    overflow: auto; 
+    background-color: rgba(0,0,0,0.2); 
+    backdrop-filter: blur(10px);
+    animation: fadeIn 0.3s;
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: var(--glass-border);
+    margin: 10% auto; 
+    padding: 40px;
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+    position: relative;
+    animation: slideUp 0.3s;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.close-btn {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: color 0.2s;
+    line-height: 1;
+}
+
+.close-btn:hover,
+.close-btn:focus {
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+#modal-body {
+    line-height: 1.8;
+    color: var(--text-color);
+    white-space: pre-line; /* 保留換行 */
+    text-align: left;
+    margin-top: 20px;
+}
+
+/* 課程教學樣式 */
+.course-card {
+    text-align: left;
+    margin-bottom: 30px;
+    min-height: 300px; /* 固定高度避免跳動 */
+}
+
+.course-card h2 {
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+}
+
+#course-content {
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    color: var(--text-color);
+}
+
+.code-block {
+    background: rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    padding: 15px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.95rem;
+    color: #d63384; /* 程式碼顏色 */
+    white-space: pre-wrap; /* 保留換行 */
+    text-align: left;
+}
+
+.course-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.primary-btn.secondary {
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--text-color);
+    box-shadow: none;
+    border: 1px solid rgba(0,0,0,0.1);
+}
+
+.primary-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.8);
+    transform: translateY(-2px);
+}
+
+/* 繳交成績時的波浪文字特效 */
+@keyframes textWave {
+    0%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-5px); } /* 向上浮動 */
+    50% { transform: translateY(0); }
+}
+
+.wave-char {
+    display: inline-block; /* 必須是 inline-block 才能 transform */
+    animation: textWave 1.2s ease-in-out infinite;
+}
+
+/* 液態玻璃 Alert 專用樣式 */
+.glass-alert-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4); /* 背景變暗 */
+    backdrop-filter: blur(5px); /* 背景模糊 */
+    z-index: 999999; /* 確保在最上層 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.glass-alert-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.glass-alert-box {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 350px;
+    text-align: center;
+    color: #fff;
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.glass-alert-overlay.active .glass-alert-box {
+    transform: scale(1);
+}
+
+.glass-alert-message {
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    white-space: pre-line; /* 重要：讓 \n 換行符號生效 */
+}
+
+.glass-alert-btn {
+    background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 10px 30px;
+    border-radius: 50px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.glass-alert-btn:hover {
+    background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.2) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+
+/* 測驗警告視窗專用樣式 */
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 25px;
+    background: rgba(255, 255, 255, 0.3);
+    padding: 10px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.checkbox-container input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.checkbox-container label {
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-color);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+#warning-confirm-btn:disabled {
+    background: #ccc;
+    border-color: #bbb;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+    opacity: 0.7;
+}
+
+/* 新增：頁首獨立下拉選單樣式 */
+.header-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.header-dropdown-trigger {
+    color: var(--text-color);
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 8px 15px;
+    border-radius: var(--radius);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.header-dropdown-trigger:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: scale(1.05);
+}
+
+.header-dropdown-trigger::after {
+    content: '▾';
+    font-size: 0.8em;
+    transition: transform 0.3s;
+}
+
+.header-dropdown:hover .header-dropdown-trigger::after {
+    transform: rotate(180deg);
+}
+
+.header-dropdown-menu {
+    position: absolute;
+    top: 100%; /* 向下彈出 */
+    left: 0;
+    width: 200px;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: var(--glass-border);
+    border-radius: 15px;
+    padding: 10px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: top left; /* 設定縮放原點為左上角 */
+    transform: translateY(10px) scale(0.8); /* 初始狀態：稍微縮小並往下 */
+    /* 收回動畫：液態收縮感 (仿照漢堡選單) */
+    transition: all 0.5s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+    z-index: 1000;
+}
+
+.header-dropdown:hover .header-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(5px) scale(1); /* 展開狀態：恢復原大小 */
+    /* 展開動畫：擴散 Q 彈 (強力彈跳效果) */
+    transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.header-dropdown-menu a {
+    display: block;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: 500;
+    border-radius: 10px;
+    transition: all 0.2s;
+    margin-bottom: 5px;
+}
+
+.header-dropdown-menu a:hover {
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--primary-color);
+    transform: translateX(5px);
+}
